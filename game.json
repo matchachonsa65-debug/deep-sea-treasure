@@ -1,0 +1,71 @@
+{
+  "name": "Deep Sea Treasure",
+  "start": "deck",
+  "terminals": ["surface"],
+  "actions": {
+    "deck": {
+      "wrong_a": [
+        { "to": "deck", "prob": 0.8, "reward": -1 },
+        { "to": "shallow_water", "prob": 0.2, "reward": -1 }
+      ],
+      "dive": [{ "to": "shallow_water", "prob": 1.0, "reward": -2 }]
+    },
+    "shallow_water": {
+      "wrong_a": [
+        { "to": "deck", "prob": 0.8, "reward": -2 },
+        { "to": "shallow_water", "prob": 0.2, "reward": -2 }
+      ],
+      "swim": [{ "to": "kelp_forest", "prob": 1.0, "reward": -1 }]
+    },
+    "kelp_forest": {
+      "wrong_a": [
+        { "to": "deck", "prob": 0.8, "reward": -3 },
+        { "to": "kelp_forest", "prob": 0.2, "reward": -3 }
+      ],
+      "pass": [{ "to": "reef", "prob": 1.0, "reward": -1 }]
+    },
+    "reef": {
+      "wrong_a": [
+        { "to": "deck", "prob": 0.8, "reward": -3 },
+        { "to": "reef", "prob": 0.2, "reward": -3 }
+      ],
+      "explore": [{ "to": "drop_off", "prob": 1.0, "reward": -1 }]
+    },
+    "drop_off": {
+      "descend": [{ "to": "trench", "prob": 1.0, "reward": -1 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -4 }]
+    },
+    "trench": {
+      "deeper": [{ "to": "dark_zone", "prob": 1.0, "reward": -1 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -4 }]
+    },
+    "dark_zone": {
+      "search": [{ "to": "wreck_bow", "prob": 1.0, "reward": -2 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -5 }]
+    },
+    "wreck_bow": {
+      "enter": [{ "to": "wreck_hull", "prob": 1.0, "reward": -2 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -5 }]
+    },
+    "wreck_hull": {
+      "breach": [{ "to": "tunnel", "prob": 1.0, "reward": -2 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -6 }]
+    },
+    "tunnel": {
+      "follow": [{ "to": "air_pocket", "prob": 1.0, "reward": -1 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -6 }]
+    },
+    "air_pocket": {
+      "swim_on": [{ "to": "iron_door", "prob": 1.0, "reward": -2 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -7 }]
+    },
+    "iron_door": {
+      "unlock": [{ "to": "vault", "prob": 1.0, "reward": -2 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -8 }]
+    },
+    "vault": {
+      "crack": [{ "to": "surface", "prob": 1.0, "reward": 100 }],
+      "wrong_b": [{ "to": "deck", "prob": 1.0, "reward": -10 }]
+    }
+  }
+}

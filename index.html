@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Sea Treasure</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(180deg, #072038 0%, #0a3454 50%, #041322 100%);
+      color: #f0f7ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(8, 27, 46, 0.92);
+      border: 1px solid rgba(110, 195, 255, 0.28);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      color: #7cd4ff;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #9dc3df;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: #9dc3df;
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .stage-box {
+      background: rgba(15, 52, 82, 0.65);
+      border: 1px solid rgba(124, 212, 255, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .stage-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffd166;
+      margin-bottom: 4px;
+    }
+    .stage-desc {
+      font-size: 0.9rem;
+      color: #cbe4f8;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-a { background: #2b8a3e; color: #fff; }
+    .btn-b { background: #1971c2; color: #fff; }
+    .btn-reset {
+      width: 100%;
+      background: #495057;
+      color: #fff;
+      padding: 10px;
+      font-size: 0.92rem;
+    }
+    .status-msg {
+      margin: 12px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      font-size: 0.9rem;
+      min-height: 40px;
+      color: #e6f4ff;
+    }
+    .win {
+      background: rgba(43, 138, 62, 0.28);
+      border: 1px solid #51cf66;
+      color: #d3f9d8;
+    }
+    .log {
+      max-height: 170px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #b7d7f0;
+    }
+    .log-item {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .log-item:last-child { border-bottom: none; }
+    .file-fallback {
+      display: none;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255, 193, 7, 0.16);
+      border: 1px solid rgba(255, 193, 7, 0.45);
+      font-size: 0.85rem;
+      color: #ffe8a1;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="gameTitle">Deep Sea Treasure</h1>
+    <p class="subtitle">เลือกปุ่ม A หรือ B เพื่อดำน้ำตามหาสมบัติให้ถึง surface</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">ด่านปัจจุบัน</div>
+        <div class="stat-value" id="stateLabel">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">คะแนนรวม</div>
+        <div class="stat-value" id="scoreLabel">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">จำนวนครั้ง</div>
+        <div class="stat-value" id="stepLabel">0</div>
+      </div>
+    </div>
+
+    <div class="stage-box">
+      <div class="stage-name" id="stageName">กำลังโหลด game.json...</div>
+      <div class="stage-desc" id="stageDesc">โปรดรอสักครู่</div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-a" id="btnA" disabled>A</button>
+      <button class="btn-b" id="btnB" disabled>B</button>
+    </div>
+
+    <button class="btn-reset" id="btnReset">เริ่มเล่นใหม่ (Restart)</button>
+
+    <div class="status-msg" id="statusMsg">ยังไม่ได้เริ่มเล่น</div>
+
+    <div class="log" id="logBox"></div>
+
+    <div class="file-fallback" id="fileFallback">
+      ไม่สามารถโหลด <code>game.json</code> อัตโนมัติได้ (หากเปิดไฟล์ตรงๆ แบบ <code>file://</code>) สามารถเลือกไฟล์ <code>game.json</code> ด้วยตนเองได้ด้านล่าง:<br /><br />
+      <input type="file" id="jsonFileInput" accept=".json" />
+    </div>
+  </div>
+
+  <script>
+    const buttonMap = {
+      // --- B 2 ครั้ง ---
+      deck:          { A: "wrong_a", B: "dive" },    // B #1
+      shallow_water: { A: "wrong_a", B: "swim" },    // B #2
+
+      // --- A 5 ครั้ง ---
+      kelp_forest:   { A: "pass",    B: "wrong_a" }, // A #1
+      reef:          { A: "explore", B: "wrong_a" }, // A #2
+      drop_off:      { A: "descend", B: "wrong_b" }, // A #3
+      trench:        { A: "deeper",  B: "wrong_b" }, // A #4
+      dark_zone:     { A: "search",  B: "wrong_b" }, // A #5
+
+      // --- B 3 ครั้ง ---
+      wreck_bow:     { A: "wrong_b", B: "enter" },   // B #1
+      wreck_hull:    { A: "wrong_b", B: "breach" },  // B #2
+      tunnel:        { A: "wrong_b", B: "follow" },  // B #3
+
+      // --- A 3 ครั้ง ---
+      air_pocket:    { A: "swim_on", B: "wrong_b" }, // A #1
+      iron_door:     { A: "unlock",  B: "wrong_b" }, // A #2
+      vault:         { A: "crack",   B: "wrong_b" }  // A #3 (จบเกมที่ surface)
+    };
+
+    let gameData = null;
+    let currentState = "";
+    let totalScore = 0;
+    let steps = 0;
+    let isFinished = false;
+
+    const gameTitle = document.getElementById("gameTitle");
+    const stateLabel = document.getElementById("stateLabel");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const stepLabel = document.getElementById("stepLabel");
+    const stageName = document.getElementById("stageName");
+    const stageDesc = document.getElementById("stageDesc");
+    const btnA = document.getElementById("btnA");
+    const btnB = document.getElementById("btnB");
+    const btnReset = document.getElementById("btnReset");
+    const statusMsg = document.getElementById("statusMsg");
+    const logBox = document.getElementById("logBox");
+    const fileFallback = document.getElementById("fileFallback");
+    const jsonFileInput = document.getElementById("jsonFileInput");
+
+    function sampleTransition(outcomes) {
+      const r = Math.random();
+      let acc = 0;
+      for (const item of outcomes) {
+        acc += item.prob;
+        if (r <= acc) return item;
+      }
+      return outcomes[outcomes.length - 1];
+    }
+
+    function addLog(text) {
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.textContent = text;
+      logBox.prepend(div);
+    }
+
+    function updateUI() {
+      stateLabel.textContent = currentState;
+      scoreLabel.textContent = totalScore;
+      stepLabel.textContent = steps;
+      stageName.textContent = currentState;
+
+      if (isFinished) {
+        stageDesc.textContent = "ถึงจุดหมายแล้ว! จบเกม";
+        btnA.disabled = true;
+        btnB.disabled = true;
+        btnA.textContent = "A";
+        btnB.textContent = "B";
+        return;
+      }
+
+      const map = buttonMap[currentState];
+      if (!map) {
+        stageDesc.textContent = "ไม่พบการตั้งค่าปุ่มสำหรับด่านนี้";
+        btnA.disabled = true;
+        btnB.disabled = true;
+        return;
+      }
+
+      stageDesc.textContent = "เลือกปุ่ม A หรือ B เพื่อไปต่อ";
+      btnA.textContent = "A";
+      btnB.textContent = "B";
+      btnA.disabled = false;
+      btnB.disabled = false;
+    }
+
+    function startGame() {
+      if (!gameData) return;
+      gameTitle.textContent = gameData.name || "Deep Sea Treasure";
+      currentState = gameData.start;
+      totalScore = 0;
+      steps = 0;
+      isFinished = false;
+      logBox.innerHTML = "";
+      statusMsg.className = "status-msg";
+      statusMsg.textContent = `เริ่มเกมที่ด่าน "${currentState}"`;
+      updateUI();
+    }
+
+    function takeAction(choice) {
+      if (!gameData || isFinished) return;
+      const map = buttonMap[currentState];
+      if (!map) return;
+
+      const actionName = map[choice];
+      const outcomes = gameData.actions[currentState]?.[actionName];
+      if (!outcomes || outcomes.length === 0) {
+        statusMsg.textContent = `ไม่พบ action "${actionName}" ในด่าน "${currentState}"`;
+        return;
+      }
+
+      const prevState = currentState;
+      const outcome = sampleTransition(outcomes);
+      const reward = Number(outcome.reward) || 0;
+
+      currentState = outcome.to;
+      totalScore += reward;
+      steps += 1;
+
+      const sign = reward >= 0 ? `+${reward}` : `${reward}`;
+      const msg = `ตาที่ ${steps}: กด ${choice} (${prevState} → ${currentState}) | คะแนน ${sign}`;
+      addLog(msg);
+
+      if (gameData.terminals.includes(currentState)) {
+        isFinished = true;
+        statusMsg.className = "status-msg win";
+        statusMsg.textContent = `ชนะแล้ว! ถึง "${currentState}" ด้วยคะแนนรวม ${totalScore} (ใช้ไป ${steps} ครั้ง)`;
+      } else {
+        statusMsg.className = "status-msg";
+        statusMsg.textContent = msg;
+      }
+
+      updateUI();
+    }
+
+    btnA.addEventListener("click", () => takeAction("A"));
+    btnB.addEventListener("click", () => takeAction("B"));
+    btnReset.addEventListener("click", startGame);
+
+    jsonFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          gameData = JSON.parse(reader.result);
+          fileFallback.style.display = "none";
+          startGame();
+        } catch (err) {
+          stageName.textContent = "ไฟล์ JSON ไม่ถูกต้อง";
+          stageDesc.textContent = err.message;
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    fetch("./game.json")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        gameData = data;
+        startGame();
+      })
+      .catch(() => {
+        stageName.textContent = "ยังไม่ได้โหลด game.json";
+        stageDesc.textContent = "เปิดผ่าน Live Server หรือเลือกไฟล์ game.json ด้านล่าง";
+        fileFallback.style.display = "block";
+      });
+  </script>
+</body>
+</html>
